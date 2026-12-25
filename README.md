@@ -122,9 +122,17 @@ A control with the same encoder architecture and randomly initialized weights wa
 
 ### Pooling strategies
 
-Mean pooling compresses every atom embedding into one 384-dimensional vector and discards how those atoms are distributed. This follow-up keeps the same frozen pretrained encoder, the same two MoleculeACE tables and default `XGBRegressor(random_state=42)`, and compares six ways of turning atom embeddings \(H \in \mathbb{R}^{N \times 384}\) into a molecular vector: mean, sum, max, a statistical concatenation of mean, standard deviation, max and min, element-wise means for carbon, nitrogen, oxygen, sulfur, halogens and other atoms, and a topological autocorrelation descriptor.
+Mean pooling compresses every atom embedding into one 384-dimensional vector and discards how those atoms are distributed. This follow-up keeps the same frozen pretrained encoder, the same two MoleculeACE tables and default `XGBRegressor(random_state=42)`, and compares seven molecular representations of atom embeddings \(H \in \mathbb{R}^{N \times 384}\).
 
-The autocorrelation pooling adapts classical molecular autocorrelation descriptors to learned atom embeddings. For each bond distance \(d \in \{1,2,3,4\}\),
+- **Morgan** is a 2048-bit circular fingerprint with radius 2. It records hashed local atom environments and is the structural baseline.
+- **Nesso Mean** averages the atom embeddings. The vector describes the typical atom in the molecule and does not grow with molecule size.
+- **Nesso Sum** adds the atom embeddings. It keeps the same 384 dimensions as the mean, but the values scale with the number of heavy atoms.
+- **Nesso Max** takes the largest value in each embedding dimension. It keeps the strongest atom response in each feature and ignores how many atoms share that response.
+- **Nesso Statistical** concatenates the mean, standard deviation, maximum and minimum of \(H\). Inspired by Principal Neighbourhood Aggregation, it keeps both the typical embedding and the spread across atoms.
+- **Nesso Element-wise** averages embeddings separately for carbon, nitrogen, oxygen, sulfur, halogens and other elements, then concatenates the six blocks. Absent element groups are zero vectors, so the representation keeps coarse composition.
+- **Nesso Autocorrelation** adapts classical molecular autocorrelation descriptors to learned atom embeddings. It concatenates the mean embedding with products of atom embeddings for pairs separated by 1, 2, 3 and 4 bonds.
+
+For each bond distance \(d \in \{1,2,3,4\}\),
 
 $$
 A_d = \frac{1}{|P_d|}\sum_{(i,j)\in P_d} H_i \odot H_j, \qquad P_d = \{(i,j): i < j,\ d_{ij}=d\},

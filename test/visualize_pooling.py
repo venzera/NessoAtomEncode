@@ -24,10 +24,10 @@ COLORS = {
     "Nesso Autocorrelation": "#EE4C97",
 }
 PANELS = (
-    ("rmse", "A. RMSE", "lower is better"),
-    ("rmse_cliff", "B. RMSE_cliff", "lower is better"),
-    ("pearson", "C. Pearson", "higher is better"),
-    ("pearson_cliff", "D. Pearson_cliff", "higher is better"),
+    ("rmse", "A. RMSE"),
+    ("rmse_cliff", "B. RMSE_cliff"),
+    ("pearson", "C. Pearson"),
+    ("pearson_cliff", "D. Pearson_cliff"),
 )
 
 
@@ -108,11 +108,11 @@ def main() -> None:
     fig = make_subplots(
         rows=2,
         cols=2,
-        subplot_titles=[f"{title} ({direction})" for _m, title, direction in PANELS],
+        subplot_titles=[title for _metric, title in PANELS],
         horizontal_spacing=0.18,
         vertical_spacing=0.14,
     )
-    for index, (metric, _title, _direction) in enumerate(PANELS):
+    for index, (metric, _title) in enumerate(PANELS):
         add_bars(fig, summary, index // 2 + 1, index % 2 + 1, metric)
     add_legend(fig)
     style(fig, "Macro-averaged MoleculeACE pooling comparison")
@@ -122,10 +122,10 @@ def main() -> None:
         rows=2,
         cols=2,
         subplot_titles=[
-            "DRD4 RMSE (lower is better)",
-            "DRD4 Pearson (higher is better)",
-            "JAK2 RMSE (lower is better)",
-            "JAK2 Pearson (higher is better)",
+            "DRD4 RMSE",
+            "DRD4 Pearson",
+            "JAK2 RMSE",
+            "JAK2 Pearson",
         ],
         horizontal_spacing=0.18,
         vertical_spacing=0.14,

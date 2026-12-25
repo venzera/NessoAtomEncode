@@ -87,19 +87,19 @@ Unpooled embeddings are cached per unique SMILES. RDKit heavy-atom order after `
 
 ### Representations
 
-**Morgan, 2048 dimensions.** RDKit Morgan fingerprint, radius 2, 2048 bits, default settings.
+**Morgan, 2048 dimensions.** RDKit Morgan fingerprint, radius 2, 2048 bits, default settings. Each bit marks a hashed circular atom environment, so the vector is a sparse structural fingerprint rather than a pooled neural embedding.
 
-**Nesso Mean, 384 dimensions.**
+**Nesso Mean, 384 dimensions.** The average atom embedding. It describes the typical atom and is invariant to a uniform rescaling of molecule size.
 
 $$
 h_{\mathrm{mean}} = \frac{1}{N}\sum_{i=1}^{N} H_i
 $$
 
-**Nesso Sum, 384 dimensions.** \(h_{\mathrm{sum}} = \sum_{i=1}^{N} H_i\).
+**Nesso Sum, 384 dimensions.** The sum of atom embeddings, \(h_{\mathrm{sum}} = \sum_{i=1}^{N} H_i\). Unlike the mean, the values grow with the number of heavy atoms.
 
-**Nesso Max, 384 dimensions.** \(h_{\mathrm{max}} = \max_i H_i\), taken independently in each embedding dimension.
+**Nesso Max, 384 dimensions.** The per-dimension maximum, \(h_{\mathrm{max}} = \max_i H_i\). Each feature keeps the strongest atom response and ignores how many atoms share it.
 
-**Nesso Statistical, 1536 dimensions.** Inspired by the multiple aggregators in Principal Neighbourhood Aggregation ([Corso et al., 2020](https://arxiv.org/abs/2004.05718)):
+**Nesso Statistical, 1536 dimensions.** Concatenates mean, standard deviation, maximum and minimum so the vector keeps both central tendency and spread. Inspired by the multiple aggregators in Principal Neighbourhood Aggregation ([Corso et al., 2020](https://arxiv.org/abs/2004.05718)):
 
 $$
 h_{\mathrm{stat}} = [h_{\mathrm{mean}} \,\|\, \mathrm{std}(H) \,\|\, h_{\mathrm{max}} \,\|\, \min_i H_i]
@@ -107,7 +107,7 @@ $$
 
 The standard deviation uses `unbiased=False`. A molecule with one heavy atom has a zero standard-deviation block.
 
-**Nesso Element-wise, 2304 dimensions.** Mean embeddings are computed separately for carbon, nitrogen, oxygen, sulfur, halogens (F, Cl, Br, I) and all other elements, then concatenated. An absent group contributes a 384-dimensional zero vector.
+**Nesso Element-wise, 2304 dimensions.** Mean embeddings are computed separately for carbon, nitrogen, oxygen, sulfur, halogens (F, Cl, Br, I) and all other elements, then concatenated. This keeps a coarse chemical composition signal that a global mean can wash out. An absent group contributes a 384-dimensional zero vector.
 
 **Nesso Autocorrelation, 1920 dimensions.** This adapts classical molecular autocorrelation descriptors to learned atom embeddings. The underlying descriptor family is the one collected by Mordred ([Moriwaki et al., 2018](https://arxiv.org/abs/1708.06017)). RDKit `Chem.GetDistanceMatrix` supplies bond distances. For each \(d \in \{1,2,3,4\}\),
 
