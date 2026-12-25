@@ -54,6 +54,8 @@ RMSE is the test-set root mean square error on `target`. RMSE_cliff is MoleculeA
 
 - [results/metrics.csv](results/metrics.csv)
 - [results/summary.csv](results/summary.csv)
+- [results/metrics_random.csv](results/metrics_random.csv)
+- [results/summary_random.csv](results/summary_random.csv)
 - [results/exclusions.csv](results/exclusions.csv)
 - [figures/moleculeace.png](figures/moleculeace.png)
 
@@ -62,3 +64,5 @@ RMSE is the test-set root mean square error on `target`. RMSE_cliff is MoleculeA
 ## Results
 
 On DRD4 with XGBoost, Morgan RMSE was 0.726, RMSE_cliff was 0.772, Pearson was 0.740 and Pearson_cliff was 0.698. Nesso RMSE was 0.980, RMSE_cliff was 0.993, Pearson was 0.465 and Pearson_cliff was 0.457. On JAK2 with XGBoost, Morgan RMSE was 0.643, RMSE_cliff was 0.632, Pearson was 0.890 and Pearson_cliff was 0.871. Nesso RMSE was 0.753, RMSE_cliff was 0.742, Pearson was 0.845 and Pearson_cliff was 0.821. Morgan had the lower error and the higher Pearson correlation on both targets.
+
+The same XGBoost protocol was also run on Nesso embeddings from randomly initialized encoder weights, using PyTorch default initialization and seed 42. On DRD4, random Nesso RMSE was 1.148, RMSE_cliff was 1.133, Pearson was 0.130 and Pearson_cliff was 0.110. On JAK2, random Nesso RMSE was 1.037, RMSE_cliff was 1.104, Pearson was 0.685 and Pearson_cliff was 0.528. The two-dataset means were RMSE 1.093, RMSE_cliff 1.118, Pearson 0.408 and Pearson_cliff 0.319. Random Nesso was worse than pretrained Nesso on both targets.

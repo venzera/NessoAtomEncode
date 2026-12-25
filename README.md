@@ -112,10 +112,13 @@ This is a two-dataset example on MoleculeACE CHEMBL219_Ki (DRD4) and CHEMBL2971_
 | --- | --- | ---: | ---: | ---: | ---: |
 | Morgan | XGBoost | **0.684** | **0.702** | **0.815** | **0.784** |
 | Nesso | XGBoost | 0.866 | 0.868 | 0.655 | 0.639 |
+| Nesso random | XGBoost | 1.093 | 1.118 | 0.408 | 0.319 |
 
 ![MoleculeACE RMSE comparison](test/figures/moleculeace.png)
 
 With XGBoost, Nesso mean RMSE_cliff was 0.868 versus 0.702 for Morgan, a difference of 0.166. Overall RMSE followed the same pattern: 0.866 for Nesso and 0.684 for Morgan. Mean Pearson correlation was 0.655 for Nesso and 0.815 for Morgan.
+
+A control with the same encoder architecture and randomly initialized weights was worse than the pretrained Nesso encoder: mean RMSE 1.093, RMSE_cliff 1.118, Pearson 0.408 and Pearson_cliff 0.319. Pretraining therefore accounts for part of the Nesso signal, and Morgan remained the strongest representation in this example. Random-weight metrics are in [test/results/metrics_random.csv](test/results/metrics_random.csv) and [test/results/summary_random.csv](test/results/summary_random.csv).
 
 ## Citation
 
