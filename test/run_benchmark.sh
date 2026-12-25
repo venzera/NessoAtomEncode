@@ -15,3 +15,8 @@ conda run -n moleculeace --no-capture-output python3 test/export_data.py
 conda run -n nesso --no-capture-output python3 test/featurize.py
 conda run -n moleculeace --no-capture-output python3 test/fit_eval.py
 conda run -n moleculeace --no-capture-output python3 test/plot_results.py
+conda run -n nesso --no-capture-output python3 test/test_pooling.py
+conda run -n nesso --no-capture-output python3 test/cache_atoms.py
+conda run -n nesso --no-capture-output python3 test/pool_features.py
+conda run -n moleculeace --no-capture-output python3 test/benchmark_pooling.py
+conda run -n nesso --no-capture-output python3 test/visualize_pooling.py

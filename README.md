@@ -120,6 +120,32 @@ With XGBoost, Nesso mean RMSE_cliff was 0.868 versus 0.702 for Morgan, a differe
 
 A control with the same encoder architecture and randomly initialized weights was worse than the pretrained Nesso encoder: mean RMSE 1.093, RMSE_cliff 1.118, Pearson 0.408 and Pearson_cliff 0.319. Pretraining therefore accounts for part of the Nesso signal, and Morgan remained the strongest representation in this example. Random-weight metrics are in [test/results/metrics_random.csv](test/results/metrics_random.csv) and [test/results/summary_random.csv](test/results/summary_random.csv).
 
+### Pooling strategies
+
+Mean pooling compresses every atom embedding into one 384-dimensional vector and discards how those atoms are distributed. This follow-up keeps the same frozen pretrained encoder, the same two MoleculeACE tables and default `XGBRegressor(random_state=42)`, and compares six ways of turning atom embeddings \(H \in \mathbb{R}^{N \times 384}\) into a molecular vector: mean, sum, max, a statistical concatenation of mean, standard deviation, max and min, element-wise means for carbon, nitrogen, oxygen, sulfur, halogens and other atoms, and a topological autocorrelation descriptor.
+
+The autocorrelation pooling adapts classical molecular autocorrelation descriptors to learned atom embeddings. For each bond distance \(d \in \{1,2,3,4\}\),
+
+$$
+A_d = \frac{1}{|P_d|}\sum_{(i,j)\in P_d} H_i \odot H_j, \qquad P_d = \{(i,j): i < j,\ d_{ij}=d\},
+$$
+
+where \(d_{ij}\) is the RDKit topological distance in bonds. The molecular vector is the concatenation of the mean embedding and \(A_1,\ldots,A_4\). Distances with no atom pairs contribute a zero vector.
+
+| Representation | Dimensions | RMSE ↓ | RMSE_cliff ↓ | Pearson ↑ | Pearson_cliff ↑ |
+|---|---:|---:|---:|---:|---:|
+| Morgan | 2048 | **0.684** | **0.702** | **0.815** | **0.784** |
+| Nesso Mean | 384 | 0.866 | 0.868 | 0.655 | 0.639 |
+| Nesso Sum | 384 | 0.872 | 0.898 | 0.650 | 0.610 |
+| Nesso Max | 384 | 0.915 | 0.988 | 0.620 | 0.530 |
+| Nesso Statistical | 1536 | 0.902 | 0.927 | 0.619 | 0.585 |
+| Nesso Element-wise | 2304 | 0.847 | 0.942 | 0.670 | 0.585 |
+| Nesso Autocorrelation | 1920 | 0.826 | 0.837 | 0.720 | 0.676 |
+
+![Pooling strategy comparison](test/figures/pooling_comparison.png)
+
+On the two-dataset average, Nesso Autocorrelation was the strongest Nesso pooling: RMSE 0.826, RMSE_cliff 0.837, Pearson 0.720 and Pearson_cliff 0.676. It improved on mean pooling for every macro-averaged metric, so adding bond-distance products helped relative to a simple mean. Element-wise pooling lowered RMSE to 0.847 and raised Pearson to 0.670, but its cliff metrics were worse than mean pooling. Sum, max and statistical pooling did not improve on the mean baseline. No Nesso representation outperformed Morgan. The autocorrelation gain was clear on DRD4 and mixed on JAK2, where element-wise pooling had the lowest Nesso RMSE and mean pooling kept the highest Nesso Pearson_cliff. These conclusions apply only to CHEMBL219_Ki and CHEMBL2971_Ki.
+
 ## Citation
 
 
