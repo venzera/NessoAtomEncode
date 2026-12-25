@@ -1,66 +1,59 @@
 # NessoAtomEncode
 
-NessoAtomEncode is a simplified Nesso encoder. It runs the Nesso-1 input encoder on ligand SMILES and returns embeddings for QSAR.
+**Compact molecular embeddings from Nesso-1 for QSAR and drug discovery.**
 
-This repository ships only the Nesso encoder (`input_embedder`) and its separated weights. A SMILES string is featurized the same way Nesso featurizes a ligand, then passed through the encoder. Encoding needs PyTorch and RDKit.
+NessoAtomEncode extracts the pretrained input encoder from [Nesso-1](https://github.com/recursionpharma/nesso) and makes it available as a standalone molecular featurizer. Given a SMILES string, it generates a 3D reference conformer with RDKit and produces a 384-dimensional embedding for each heavy atom. Mean pooling yields a fixed-length representation of the molecule for downstream machine learning.
 
-The separated weights are **4.2 MiB** (84 tensors, 1,103,152 parameters). That is small enough to keep in this GitHub repository.
+**1.1M parameters · 4.2 MiB checkpoint · 384-dimensional molecular embeddings**
 
-Original Nesso-1 resources:
+The encoder runs on CPU, CUDA and Apple Silicon (MPS). Only the input encoder is required, so inference needs no protein sequence, ESM-2 weights, full Nesso installation or chemical component dictionary (CCD).
 
-- Paper: [Nesso-1: Accelerating Open-Source Binding Affinity Predictions](https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1)
-- Code: [github.com/recursionpharma/nesso](https://github.com/recursionpharma/nesso)
-- Weights: [huggingface.co/recursionpharma/nesso](https://huggingface.co/recursionpharma/nesso)
-- License: [Apache License 2.0](LICENSE)
+```mermaid
+flowchart LR
+    A["SMILES"] --> B["RDKit conformer and atom features"]
+    B --> C["Pretrained Nesso-1 input encoder"]
+    C --> D["Atom embeddings (N × 384)"]
+    D -->|Mean pooling| E["Molecular embedding (384)"]
+```
 
-## What the embedding is
+## Installation
 
-Nesso represents a ligand as one token per heavy atom. `encode()` returns those token embeddings:
-
-| Call | Output | Use |
-| --- | --- | --- |
-| `encoder.encode(smiles)` | `[N_heavy, 384]` | atom-level features |
-| `encoder.encode(smiles, pool="mean")` | `[384]` | molecule-level QSAR features |
-| `encoder.encode_many(smiles_list)` | `[N_mol, 384]` | batch QSAR table |
-
-These vectors describe the ligand from SMILES alone, so they can be used as QSAR features next to fingerprints or GNINA pose embeddings.
-
-## Install
-
-Python `>=3.10`. Encoding needs only PyTorch and RDKit.
+Requires Python 3.10+, PyTorch and RDKit.
 
 ```bash
-python -m pip install torch rdkit
+git clone https://github.com/venzera/NessoAtomEncode.git
+cd NessoAtomEncode
+python -m pip install -r requirements.txt
+```
+
+If Nesso-1 already runs in your `nesso` Conda environment, you can reuse it directly. The required dependencies are already installed.
+
+```bash
+conda activate nesso
+git clone https://github.com/venzera/NessoAtomEncode.git
 cd NessoAtomEncode
 ```
 
-The existing `nesso` conda environment already has both packages.
+The pretrained encoder weights are included in the repository. No separate model download is required.
 
-## Encode one SMILES
+## Quick start
 
 ```python
 from nesso_atom_encode import NessoAtomEncoder
 
-encoder = NessoAtomEncoder("weights/nesso_atom_encoder.pt")
-embedding = encoder.encode("CCOc1ccccc1")  # [9, 384]
-mol_embedding = encoder.encode("CCOc1ccccc1", pool="mean")  # [384]
+encoder = NessoAtomEncoder()
+
+smiles = "CCOc1ccccc1"
+
+atom_embedding = encoder.encode(smiles)                  # (9, 384)
+mol_embedding = encoder.encode(smiles, pool="mean")      # (384,)
 ```
 
-Command line:
+The encoder automatically selects MPS, CUDA or CPU in that order. To select a device explicitly, use `NessoAtomEncoder(device="cpu")`. The default random seed is `42`.
 
-```bash
-python encode_smiles.py "CCOc1ccccc1" --pool mean
-python encode_smiles.py "CCOc1ccccc1" --pool none --out phenetole.npy
-```
+## Encoding a molecular library
 
-## Encode a SMILES file for QSAR
-
-`.smi` files use the first column as SMILES. `.csv` files need a `smiles` column.
-
-```bash
-python encode_smiles.py ligands.smi --out nesso_embeddings.npy
-python encode_smiles.py ligands.csv --smiles-column smiles --out nesso_embeddings.npy
-```
+Generate a feature matrix directly from a list of molecules.
 
 ```python
 import numpy as np
@@ -68,56 +61,73 @@ from nesso_atom_encode import NessoAtomEncoder
 
 smiles = ["CCOc1ccccc1", "CCO", "c1ccccc1"]
 encoder = NessoAtomEncoder()
-X = encoder.encode_many(smiles).numpy()  # [3, 384]
-np.save("nesso_embeddings.npy", X)
+
+X = encoder.encode_many(smiles).numpy()
+np.save("nesso_embeddings.npy", X)  # (3, 384)
 ```
 
-`X` can replace or sit beside Morgan fingerprints in a QSAR model.
+`X` can be used as input to a QSAR model, a surrogate model for docking scores or another molecular property prediction task. It can also be combined with Morgan fingerprints or conventional molecular descriptors.
 
-## Weights
-
-| File | Contents |
-| --- | --- |
-| `weights/nesso_atom_encoder.pt` | `input_embedder` state dict |
-| `weights/nesso_atom_encoder.json` | tensor shapes and source hyperparameters |
-
-The weights were exported from the original Nesso-1 checkpoint [`recursionpharma/nesso`](https://huggingface.co/recursionpharma/nesso) (`v1.0.0`). To export them again:
+### Command line
 
 ```bash
-python extract_nesso_atom_encoder.py --checkpoint /path/to/nesso/checkpoint --list
+# Molecular embedding
+python encode_smiles.py "CCOc1ccccc1" --out phenetole.npy
+
+# Individual heavy-atom embeddings
+python encode_smiles.py "CCOc1ccccc1" --pool none --out phenetole_atoms.npy
+
+# Molecular library
+python encode_smiles.py ligands.smi --out embeddings.npy
+python encode_smiles.py ligands.csv --smiles-column smiles --out embeddings.npy
+```
+
+SMILES files use the first whitespace-separated column. CSV files use the named SMILES column (`smiles` by default). Library encoding produces one mean-pooled vector per nonempty SMILES, in input order.
+
+## Model and weights
+
+| Property | Value |
+| --- | --- |
+| Pretrained model | Nesso-1 v1.0.0 |
+| Module | `input_embedder` |
+| Encoder parameters | 1,103,152 |
+| Checkpoint | 4.2 MiB |
+| Atom representation | 384 features per heavy atom |
+| Molecular representation | 384 features (mean pooling) |
+
+The encoder operates on ligand atom features, including element identity, formal charge, chirality, hybridization and reference conformer coordinates. Its embeddings are target-independent because they are extracted before the protein–ligand Pairformer. The encoder does not predict binding affinities or docked poses on its own.
+
+The [weights](weights/nesso_atom_encoder.pt) and [metadata](weights/nesso_atom_encoder.json) were extracted from the [original Nesso-1 checkpoint](https://huggingface.co/recursionpharma/nesso). To repeat the export, install `safetensors` and provide a directory containing `model.safetensors` and `hparams.json`.
+
+```bash
+python -m pip install safetensors
 python extract_nesso_atom_encoder.py --checkpoint /path/to/nesso/checkpoint
 ```
 
-`--checkpoint` may be the directory that contains `model.safetensors` and `hparams.json`.
+## Citation
 
-## Notes
+If you use NessoAtomEncode in your research, please cite the original Nesso-1 paper.
 
-- Encoding is deterministic with `seed=42`: ETKDG conformer, Nesso reference-conformer augmentation, and the encoder forward pass.
-- Invalid SMILES raise an error from RDKit.
-- The encoder runs on MPS, CUDA, or CPU. The default device is MPS if available, otherwise CUDA, otherwise CPU.
-- Re-exporting weights from a full Nesso checkpoint uses `extract_nesso_atom_encoder.py` and needs `safetensors`. Encoding does not.
+Shenoy, N. et al. **Nesso-1: Accelerating Open-Source Binding Affinity Predictions.** *bioRxiv* (2026). [doi:10.64898/2026.08.01.742196](https://doi.org/10.64898/2026.08.01.742196)
 
-## References
-
-This simplified encoder uses the original Nesso-1 model. Please cite the paper and credit the original code and weights:
-
-- Shenoy, Errington, Bengio, Kapuśniak, Klaeser, Pang, Radenkovic, Tossou, Bois, Wedlake, Di Giovanni. **Nesso-1: Accelerating Open-Source Binding Affinity Predictions**. bioRxiv, 2026. [doi:10.64898/2026.08.01.742196](https://doi.org/10.64898/2026.08.01.742196) · [bioRxiv](https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1)
-- Original repository: [https://github.com/recursionpharma/nesso](https://github.com/recursionpharma/nesso)
-- Original weights: [https://huggingface.co/recursionpharma/nesso](https://huggingface.co/recursionpharma/nesso)
+<details>
+<summary>BibTeX</summary>
 
 ```bibtex
 @article{shenoy2026nesso1,
-  author = {Shenoy, Nikhil and Errington, David and Bengio, Emmanuel and Kapu\'sniak, Kacper and Klaeser, Kerstin and Pang, Yui Tik and Radenkovic, Vladimir and Tossou, Prudencio and Bois, Therence and Wedlake, Andrew and Di Giovanni, Francesco},
+  author = {Shenoy, Nikhil and Errington, David and Bengio, Emmanuel and
+            Kapu{\'s}niak, Kacper and Klaeser, Kerstin and Pang, Yui Tik and
+            Radenkovic, Vladimir and Tossou, Prudencio and Bois, Therence and
+            Wedlake, Andrew and Di Giovanni, Francesco},
   title = {Nesso-1: Accelerating Open-Source Binding Affinity Predictions},
+  journal = {bioRxiv},
   year = {2026},
-  url = {https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1},
-  doi = {10.64898/2026.08.01.742196},
-  journal = {bioRxiv}
+  doi = {10.64898/2026.08.01.742196}
 }
 ```
 
+</details>
+
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE).
-
-The vendored encoder code and separated weights come from Nesso-1, which is also Apache-2.0. Copyright 2026 Recursion Pharmaceuticals. See [NOTICE](NOTICE).
+[Apache-2.0](LICENSE). The original encoder and weights were developed by Recursion Pharmaceuticals under the Apache-2.0 license. See [NOTICE](NOTICE) for attribution.
