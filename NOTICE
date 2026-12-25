@@ -1,5 +1,11 @@
-NessoAtomEncode includes the Nesso-1 input-encoder weights exported from
-recursionpharma/nesso (https://huggingface.co/recursionpharma/nesso).
+NessoAtomEncode is a simplified Nesso encoder for ligand SMILES.
+
+It includes vendored Nesso-1 input-encoder code and separated weights
+exported from the original checkpoint:
+
+- Paper: https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1
+- Code: https://github.com/recursionpharma/nesso
+- Weights: https://huggingface.co/recursionpharma/nesso
 
 Nesso-1 is licensed under the Apache License, Version 2.0.
 Copyright 2026 Recursion Pharmaceuticals.

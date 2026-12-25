@@ -1,26 +1,26 @@
-"""Standalone Nesso-1 encoder for ligand SMILES."""
+"""Simplified Nesso-1 encoder for ligand SMILES.
+
+Original paper, code, and weights:
+https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1
+https://github.com/recursionpharma/nesso
+https://huggingface.co/recursionpharma/nesso
+License: Apache-2.0
+"""
 
 from __future__ import annotations
 
 import json
-import pickle
 import random
-import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
-from nesso.data import yaml_input
-from nesso.data.featurizer import NessoFeaturizer
-from nesso.data.inference import collate
-from nesso.data.tokenize import tokenize_structure
-from nesso.data.types import Tokenized
-from nesso.model.modules.trunk import InputEmbedder
-from numpy.random import RandomState
-from rdkit.Chem import AllChem
 from torch import Tensor, nn
+
+from .features import featurize_smiles
+from .model import InputEmbedder
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WEIGHTS = REPO_ROOT / "weights" / "nesso_atom_encoder.pt"
@@ -112,56 +112,15 @@ class NessoAtomEncoder(nn.Module):
         self.embedder.to(self.device)
         self.embedder.eval()
 
-    def _seeded_conformer(self, mol):
-        if mol.GetNumConformers() == 0:
-            opts = AllChem.ETKDGv3()
-            opts.clearConfs = False
-            opts.randomSeed = self.seed
-            cid = AllChem.EmbedMolecule(mol, opts)
-            if cid < 0:
-                opts.useRandomCoords = True
-                AllChem.EmbedMolecule(mol, opts)
-        return mol.GetConformer(0)
-
     def featurize(self, smiles: str) -> dict[str, Tensor]:
-        schema = {
-            "version": 1,
-            "sequences": [{"ligand": {"id": "B", "smiles": smiles}}],
-        }
         random.seed(self.seed)
         np.random.seed(self.seed)
         torch.manual_seed(self.seed)
-        original = yaml_input.get_conformer
-        yaml_input.get_conformer = self._seeded_conformer
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                mol_dir = Path(tmp)
-                structure, record, _, _ = yaml_input.parse_schema(
-                    schema, mol_dir, record_id="ligand"
-                )
-                token_data, token_bonds = tokenize_structure(structure)
-                tokenized = Tokenized(
-                    tokens=token_data,
-                    bonds=token_bonds,
-                    structure=structure,
-                    record=record,
-                )
-                ligand_pkl = next(mol_dir.glob("*.pkl"))
-                with ligand_pkl.open("rb") as handle:
-                    mol = pickle.load(handle)
-                molecules = {str(structure.residues[0]["name"]).strip(): mol}
-                features = NessoFeaturizer(esm_emb_dir=mol_dir).process(
-                    tokenized,
-                    record=record,
-                    molecules=molecules,
-                    random=RandomState(self.seed),
-                    atoms_per_window_queries=int(
-                        self.hparams["atoms_per_window_queries"]
-                    ),
-                )
-        finally:
-            yaml_input.get_conformer = original
-        return features
+        return featurize_smiles(
+            smiles,
+            seed=self.seed,
+            atoms_per_window_queries=int(self.hparams["atoms_per_window_queries"]),
+        )
 
     @torch.inference_mode()
     def encode(
@@ -174,8 +133,7 @@ class NessoAtomEncoder(nn.Module):
         Returns per-atom token embeddings of shape ``[N_heavy, 384]``.
         Pass ``pool="mean"`` for a molecule vector of shape ``[384]``.
         """
-        features = self.featurize(smiles)
-        batch = collate([features])
+        batch = self.featurize(smiles)
         batch = {
             key: value.to(self.device) if torch.is_tensor(value) else value
             for key, value in batch.items()

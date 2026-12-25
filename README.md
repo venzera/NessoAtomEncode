@@ -1,10 +1,17 @@
 # NessoAtomEncode
 
-Run the Nesso-1 input encoder on ligand SMILES and get embeddings for QSAR.
+NessoAtomEncode is a simplified Nesso encoder. It runs the Nesso-1 input encoder on ligand SMILES and returns embeddings for QSAR.
 
-This repository ships the Nesso encoder (`input_embedder`) and its weights. A SMILES string is featurized the same way Nesso featurizes a ligand, then passed through the encoder.
+This repository ships only the Nesso encoder (`input_embedder`) and its separated weights. A SMILES string is featurized the same way Nesso featurizes a ligand, then passed through the encoder. Encoding needs PyTorch and RDKit.
 
 The separated weights are **4.2 MiB** (84 tensors, 1,103,152 parameters). That is small enough to keep in this GitHub repository.
+
+Original Nesso-1 resources:
+
+- Paper: [Nesso-1: Accelerating Open-Source Binding Affinity Predictions](https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1)
+- Code: [github.com/recursionpharma/nesso](https://github.com/recursionpharma/nesso)
+- Weights: [huggingface.co/recursionpharma/nesso](https://huggingface.co/recursionpharma/nesso)
+- License: [Apache License 2.0](LICENSE)
 
 ## What the embedding is
 
@@ -20,21 +27,14 @@ These vectors describe the ligand from SMILES alone, so they can be used as QSAR
 
 ## Install
 
-Python `>=3.10,<3.14`. The encoder uses the installed `nesso` package for ligand featurization and the `InputEmbedder` module.
+Python `>=3.10`. Encoding needs only PyTorch and RDKit.
 
 ```bash
-conda activate nesso
-python -m pip install "nesso @ git+https://github.com/recursionpharma/nesso.git"
+python -m pip install torch rdkit
 cd NessoAtomEncode
 ```
 
-If you already have a local Nesso checkout:
-
-```bash
-python -m pip install -e /path/to/nesso --no-deps
-```
-
-On Apple Silicon, use the existing MPS Nesso environment. CUDA kernels are not required.
+The existing `nesso` conda environment already has both packages.
 
 ## Encode one SMILES
 
@@ -81,7 +81,7 @@ np.save("nesso_embeddings.npy", X)
 | `weights/nesso_atom_encoder.pt` | `input_embedder` state dict |
 | `weights/nesso_atom_encoder.json` | tensor shapes and source hyperparameters |
 
-The weights were exported from the public Nesso-1 checkpoint `recursionpharma/nesso` (`v1.0.0`). To export them again:
+The weights were exported from the original Nesso-1 checkpoint [`recursionpharma/nesso`](https://huggingface.co/recursionpharma/nesso) (`v1.0.0`). To export them again:
 
 ```bash
 python extract_nesso_atom_encoder.py --checkpoint /path/to/nesso/checkpoint --list
@@ -93,15 +93,31 @@ python extract_nesso_atom_encoder.py --checkpoint /path/to/nesso/checkpoint
 ## Notes
 
 - Encoding is deterministic with `seed=42`: ETKDG conformer, Nesso reference-conformer augmentation, and the encoder forward pass.
-- Invalid SMILES raise an error from RDKit / Nesso parsing.
+- Invalid SMILES raise an error from RDKit.
 - The encoder runs on MPS, CUDA, or CPU. The default device is MPS if available, otherwise CUDA, otherwise CPU.
-- Nesso-1 code and weights are Apache-2.0, from [recursionpharma/nesso](https://github.com/recursionpharma/nesso).
+- Re-exporting weights from a full Nesso checkpoint uses `extract_nesso_atom_encoder.py` and needs `safetensors`. Encoding does not.
 
-## Citation
+## References
 
-If you use these embeddings, cite Nesso-1:
+This simplified encoder uses the original Nesso-1 model. Please cite the paper and credit the original code and weights:
 
+- Shenoy, Errington, Bengio, Kapuśniak, Klaeser, Pang, Radenkovic, Tossou, Bois, Wedlake, Di Giovanni. **Nesso-1: Accelerating Open-Source Binding Affinity Predictions**. bioRxiv, 2026. [doi:10.64898/2026.08.01.742196](https://doi.org/10.64898/2026.08.01.742196) · [bioRxiv](https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1)
+- Original repository: [https://github.com/recursionpharma/nesso](https://github.com/recursionpharma/nesso)
+- Original weights: [https://huggingface.co/recursionpharma/nesso](https://huggingface.co/recursionpharma/nesso)
+
+```bibtex
+@article{shenoy2026nesso1,
+  author = {Shenoy, Nikhil and Errington, David and Bengio, Emmanuel and Kapu\'sniak, Kacper and Klaeser, Kerstin and Pang, Yui Tik and Radenkovic, Vladimir and Tossou, Prudencio and Bois, Therence and Wedlake, Andrew and Di Giovanni, Francesco},
+  title = {Nesso-1: Accelerating Open-Source Binding Affinity Predictions},
+  year = {2026},
+  url = {https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1},
+  doi = {10.64898/2026.08.01.742196},
+  journal = {bioRxiv}
+}
 ```
-Nesso-1: Accelerating Open-Source Binding Affinity Predictions
-https://www.biorxiv.org/content/10.64898/2026.08.01.742196v1
-```
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+The vendored encoder code and separated weights come from Nesso-1, which is also Apache-2.0. Copyright 2026 Recursion Pharmaceuticals. See [NOTICE](NOTICE).

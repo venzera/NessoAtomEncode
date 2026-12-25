@@ -1,4 +1,2 @@
 torch>=2.2
-numpy>=2.0
 rdkit>=2024.3.2
-nesso
