@@ -50,7 +50,7 @@ Each dataset and representation is fit with `XGBRegressor(random_state=42)` usin
 
 ## Metrics
 
-RMSE is the test-set root mean square error on `target`. RMSE_cliff is MoleculeACE `calc_cliff_rmse` on the official test cliff flags.
+RMSE is the test-set root mean square error on `target`. RMSE_cliff is MoleculeACE `calc_cliff_rmse` on the official test cliff flags. Pearson is the test-set Pearson correlation between predicted and true `target`. Pearson_cliff is the same correlation on the official test cliff compounds.
 
 - [results/metrics.csv](results/metrics.csv)
 - [results/summary.csv](results/summary.csv)
@@ -61,4 +61,4 @@ RMSE is the test-set root mean square error on `target`. RMSE_cliff is MoleculeA
 
 ## Results
 
-On DRD4 with XGBoost, Morgan RMSE was 0.726 and RMSE_cliff was 0.772. Nesso RMSE was 0.980 and RMSE_cliff was 0.993. On JAK2 with XGBoost, Morgan RMSE was 0.643 and RMSE_cliff was 0.632. Nesso RMSE was 0.753 and RMSE_cliff was 0.742. Morgan had the lower error on both targets and both metrics.
+On DRD4 with XGBoost, Morgan RMSE was 0.726, RMSE_cliff was 0.772, Pearson was 0.740 and Pearson_cliff was 0.698. Nesso RMSE was 0.980, RMSE_cliff was 0.993, Pearson was 0.465 and Pearson_cliff was 0.457. On JAK2 with XGBoost, Morgan RMSE was 0.643, RMSE_cliff was 0.632, Pearson was 0.890 and Pearson_cliff was 0.871. Nesso RMSE was 0.753, RMSE_cliff was 0.742, Pearson was 0.845 and Pearson_cliff was 0.821. Morgan had the lower error and the higher Pearson correlation on both targets.

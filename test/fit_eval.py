@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import pearsonr
 from sklearn.metrics import mean_squared_error
 from xgboost import XGBRegressor
 
@@ -66,6 +67,12 @@ def load_features(dataset: str, representation: str) -> pd.DataFrame:
     return frame
 
 
+def pearson_corr(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    if len(y_true) < 2 or np.std(y_true) == 0 or np.std(y_pred) == 0:
+        return float("nan")
+    return float(pearsonr(y_true, y_pred)[0])
+
+
 def make_model(regressor: str):
     if regressor == "XGBoost":
         return XGBRegressor(random_state=42)
@@ -102,6 +109,9 @@ def main() -> None:
                     cliff_mols_test=test["cliff_mol"].tolist(),
                 )
             )
+            cliff_mask = test["cliff_mol"].to_numpy() == 1
+            pearson = pearson_corr(y_test, pred)
+            pearson_cliff = pearson_corr(y_test[cliff_mask], pred[cliff_mask])
             rows.append(
                 {
                     "dataset": dataset,
@@ -109,14 +119,17 @@ def main() -> None:
                     "regressor": regressor,
                     "n_train": int(len(train)),
                     "n_test": int(len(test)),
-                    "n_test_cliff": int((test["cliff_mol"] == 1).sum()),
+                    "n_test_cliff": int(cliff_mask.sum()),
                     "rmse": rmse,
                     "rmse_cliff": rmse_cliff,
+                    "pearson": pearson,
+                    "pearson_cliff": pearson_cliff,
                 }
             )
             print(
                 f"{dataset} {representation} {regressor}: "
-                f"RMSE={rmse:.4f} RMSE_cliff={rmse_cliff:.4f}"
+                f"RMSE={rmse:.4f} RMSE_cliff={rmse_cliff:.4f} "
+                f"Pearson={pearson:.4f} Pearson_cliff={pearson_cliff:.4f}"
             )
 
     metrics = pd.DataFrame(rows)
@@ -135,6 +148,8 @@ def main() -> None:
                 "n_datasets": int(len(subset)),
                 "rmse": float(subset["rmse"].mean()) if len(subset) else np.nan,
                 "rmse_cliff": float(subset["rmse_cliff"].mean()) if len(subset) else np.nan,
+                "pearson": float(subset["pearson"].mean()) if len(subset) else np.nan,
+                "pearson_cliff": float(subset["pearson_cliff"].mean()) if len(subset) else np.nan,
             }
         )
     summary = pd.DataFrame(summary_rows)

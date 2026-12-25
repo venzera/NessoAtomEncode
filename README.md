@@ -108,14 +108,14 @@ python extract_nesso_atom_encoder.py --checkpoint /path/to/nesso/checkpoint
 
 This is a two-dataset example on MoleculeACE CHEMBL219_Ki (DRD4) and CHEMBL2971_Ki (JAK2). Morgan fingerprints and mean-pooled Nesso embeddings are fit with the same default `XGBRegressor(random_state=42)` model on the official MoleculeACE splits. Details are in [test/README.md](test/README.md). The benchmark data and metrics follow [MoleculeACE](https://github.com/molML/MoleculeACE) and [van Tilborg, Alenicheva and Grisoni, J. Chem. Inf. Model. 2022](https://doi.org/10.1021/acs.jcim.2c01073).
 
-| Representation | Regressor | RMSE ↓ | RMSE_cliff ↓ |
-| --- | --- | ---: | ---: |
-| Morgan | XGBoost | **0.684** | **0.702** |
-| Nesso | XGBoost | 0.866 | 0.868 |
+| Representation | Regressor | RMSE ↓ | RMSE_cliff ↓ | Pearson ↑ | Pearson_cliff ↑ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Morgan | XGBoost | **0.684** | **0.702** | **0.815** | **0.784** |
+| Nesso | XGBoost | 0.866 | 0.868 | 0.655 | 0.639 |
 
 ![MoleculeACE RMSE comparison](test/figures/moleculeace.png)
 
-With XGBoost, Nesso mean RMSE_cliff was 0.868 versus 0.702 for Morgan, a difference of 0.166. Overall RMSE followed the same pattern: 0.866 for Nesso and 0.684 for Morgan.
+With XGBoost, Nesso mean RMSE_cliff was 0.868 versus 0.702 for Morgan, a difference of 0.166. Overall RMSE followed the same pattern: 0.866 for Nesso and 0.684 for Morgan. Mean Pearson correlation was 0.655 for Nesso and 0.815 for Morgan.
 
 ## Citation
 
