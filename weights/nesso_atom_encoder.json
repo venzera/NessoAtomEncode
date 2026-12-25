@@ -1,0 +1,392 @@
+{
+  "source_checkpoint": "recursionpharma/nesso v1.0.0 model.safetensors",
+  "source_prefix": "input_embedder",
+  "tensor_count": 84,
+  "tensor_elements": 1103152,
+  "tensor_bytes": 4412608,
+  "shapes": {
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.output_projection_linear.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.output_projection_linear.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_g.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_k.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_o.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_q.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_q.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.pair_bias_attn.proj_v.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.a_to_b.weight": [
+      256,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.b_to_a.weight": [
+      128,
+      256
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.0.transition.swish_gate.0.weight": [
+      512,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.output_projection_linear.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.output_projection_linear.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_g.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_k.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_o.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_q.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_q.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.pair_bias_attn.proj_v.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.a_to_b.weight": [
+      256,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.b_to_a.weight": [
+      128,
+      256
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.1.transition.swish_gate.0.weight": [
+      512,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.output_projection_linear.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.output_projection_linear.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_g.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_k.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_o.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_q.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_q.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.pair_bias_attn.proj_v.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.a_to_b.weight": [
+      256,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.adaln.s_bias.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.adaln.s_norm.weight": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.adaln.s_scale.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.adaln.s_scale.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.b_to_a.weight": [
+      128,
+      256
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.output_projection.0.bias": [
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.output_projection.0.weight": [
+      128,
+      128
+    ],
+    "atom_attention_encoder.atom_encoder.diffusion_transformer.layers.2.transition.swish_gate.0.weight": [
+      512,
+      128
+    ],
+    "atom_attention_encoder.atom_to_token_trans.0.weight": [
+      384,
+      128
+    ],
+    "atom_enc_proj_z.0.bias": [
+      16
+    ],
+    "atom_enc_proj_z.0.weight": [
+      16
+    ],
+    "atom_enc_proj_z.1.weight": [
+      12,
+      16
+    ],
+    "atom_encoder.c_to_p_trans_k.1.weight": [
+      16,
+      128
+    ],
+    "atom_encoder.c_to_p_trans_q.1.weight": [
+      16,
+      128
+    ],
+    "atom_encoder.embed_atom_features.bias": [
+      128
+    ],
+    "atom_encoder.embed_atom_features.weight": [
+      128,
+      390
+    ],
+    "atom_encoder.embed_atompair_mask.weight": [
+      16,
+      1
+    ],
+    "atom_encoder.embed_atompair_ref_dist.weight": [
+      16,
+      1
+    ],
+    "atom_encoder.embed_atompair_ref_pos.weight": [
+      16,
+      3
+    ],
+    "atom_encoder.p_mlp.1.weight": [
+      16,
+      16
+    ],
+    "atom_encoder.p_mlp.3.weight": [
+      16,
+      16
+    ],
+    "atom_encoder.p_mlp.5.weight": [
+      16,
+      16
+    ],
+    "res_type_encoding.weight": [
+      384,
+      33
+    ]
+  },
+  "source_hparams": {
+    "affinity_model_args": {
+      "esm_embed_dim": 1280,
+      "pairformer_args": {
+        "activation_checkpointing": true,
+        "dropout": 0.1,
+        "num_blocks": 8,
+        "pairwise_head_width": 32,
+        "pairwise_num_heads": 4,
+        "post_layer_norm": false
+      },
+      "transformer_args": {
+        "activation_checkpointing": false,
+        "classification_head": true,
+        "num_blocks": 2,
+        "num_heads": 4,
+        "token_s": 384
+      }
+    },
+    "affinity_model_args2": {
+      "esm_embed_dim": 1280,
+      "pairformer_args": {
+        "activation_checkpointing": true,
+        "dropout": 0.1,
+        "num_blocks": 8,
+        "pairwise_head_width": 32,
+        "pairwise_num_heads": 4,
+        "post_layer_norm": false
+      },
+      "transformer_args": {
+        "activation_checkpointing": false,
+        "classification_head": true,
+        "num_blocks": 2,
+        "num_heads": 4,
+        "token_s": 384
+      }
+    },
+    "affinity_prediction": true,
+    "atom_feature_dim": 390,
+    "atom_s": 128,
+    "atom_z": 16,
+    "atoms_per_window_keys": 128,
+    "atoms_per_window_queries": 32,
+    "embedder_args": {
+      "add_additional_atom_features": true,
+      "atom_encoder_depth": 3,
+      "atom_encoder_heads": 4,
+      "pocket_conditioning": false
+    },
+    "esm_module_args": {
+      "dropout": 0.05,
+      "esm_embed_dim": 1280,
+      "esm_num_layers": 34,
+      "use_esm_all_layers": false
+    },
+    "max_dist": 22.0,
+    "num_dist_bins": 64,
+    "pairformer_model_args": {
+      "activation_checkpointing": true,
+      "dropout": 0.25,
+      "num_blocks": 48,
+      "pairwise_head_width": 32,
+      "pairwise_num_heads": 4,
+      "post_layer_norm": false
+    },
+    "predict_args": {
+      "pose_protein_cutoff": 15.0,
+      "recycling_steps": 5
+    },
+    "token_s": 384,
+    "token_z": 128,
+    "use_kernels": true
+  },
+  "source_repo": "https://huggingface.co/recursionpharma/nesso"
+}

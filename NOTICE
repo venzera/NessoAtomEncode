@@ -1,0 +1,5 @@
+NessoAtomEncode includes the Nesso-1 input-encoder weights exported from
+recursionpharma/nesso (https://huggingface.co/recursionpharma/nesso).
+
+Nesso-1 is licensed under the Apache License, Version 2.0.
+Copyright 2026 Recursion Pharmaceuticals.
